@@ -7,6 +7,7 @@ from historydag.dag import (
 )
 from historydag import utils
 import ete3
+import pytest
 from collections import Counter
 import random
 
@@ -374,12 +375,11 @@ def test_summary():
     dag.summary()
 
 
-def test_to_newick():
+@pytest.mark.parametrize("method_name", ["to_newick", "to_ascii", "to_ete"])
+def test_history_method_error(method_name):
     dag = history_dag_from_newicks(
         [newickstring1, newickstring2, newickstring3], ["sequence"]
     )
-    try:
-        dag.to_newick()
-        raise RuntimeError("to_newick shouldn't accept a DAG that's not a tree")
-    except ValueError:
-        pass
+    with pytest.raises(ValueError, match=rf"^{method_name} requires") as exc:
+        getattr(dag, method_name)(name_func=str)
+    assert ("to_newicks" in str(exc.value)) == (method_name == "to_newick")

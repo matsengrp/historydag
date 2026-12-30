@@ -992,10 +992,10 @@ def _history_method(method):
     @wraps(method)
     def wrapper(self, *args, **kwargs):
         if not self.is_history():
-            raise ValueError(
-                "to_newick requires the history DAG to be a history. "
-                "To extract newicks from a general DAG, see to_newicks"
-            )
+            message = f"{method.__name__} requires the history DAG to be a history."
+            if method.__name__ == "to_newick":
+                message += " To extract newicks from a general DAG, see to_newicks"
+            raise ValueError(message)
         else:
             return method(self, *args, **kwargs)
 
